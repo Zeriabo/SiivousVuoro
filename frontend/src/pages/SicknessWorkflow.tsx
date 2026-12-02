@@ -4,7 +4,10 @@ import { useEmployees, useLocations, useMarkSick, useCancelSickness, useShifts, 
 import { Button, ConfirmDialog, ErrorState, Field, Loading, Modal, PageTitle, useToast } from '../ui'
 import type { Shift, Employee } from '../types'
 
-const today = () => new Date().toISOString().slice(0, 10)
+const today = () => {
+  const date = new Date()
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
 const name = (e?: { firstName: string; lastName: string } | null) => e ? `${e.firstName} ${e.lastName}` : '(Ei osoitettu)'
 
 interface SicknessState {
@@ -119,6 +122,7 @@ export default function SicknessWorkflow() {
         replacements: response.replacements,
         error: undefined,
       }))
+      setShowConfirm(false)
 
       toast(`${name(employee)} merkitty poissa olevaksi.`, 'success')
     } catch (err) {
@@ -286,8 +290,15 @@ export default function SicknessWorkflow() {
         <section className="card mb-6 space-y-6 p-6">
           <div className="rounded-xl bg-blue-50 p-4 text-sm text-blue-800">
             <p className="font-semibold">Merkitse {name(selectedEmp)} poissa olevaksi</p>
-            <p className="mt-1">Päivämäärä: {new Date(`${state.date}T12:00`).toLocaleDateString('fi-FI', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
           </div>
+
+          <Field label="Poissaolon päivämäärä" required>
+            <input
+              type="date"
+              value={state.date ?? ''}
+              onChange={e => setState(s => ({ ...s, date: e.target.value }))}
+            />
+          </Field>
 
           <div>
             <Field label="Poissaolon syy (valinnainen)">
@@ -316,7 +327,7 @@ export default function SicknessWorkflow() {
             <Button variant="secondary" onClick={handleReset}>
               Peruuta
             </Button>
-            <Button onClick={() => setShowConfirm(true)} disabled={markSick.isPending}>
+            <Button onClick={() => setShowConfirm(true)} disabled={!state.date || markSick.isPending}>
               {markSick.isPending ? (
                 <>
                   <Loader className="animate-spin" size={16} />
@@ -340,6 +351,7 @@ export default function SicknessWorkflow() {
               <CheckCircle2 className="shrink-0 text-green-700" size={24} />
               <div>
                 <p className="font-bold text-green-900">{name(selectedEmp)} merkitty poissa olevaksi</p>
+                <p className="mt-1 text-sm text-green-800">Päivämäärä: {state.date}</p>
                 <p className="mt-1 text-sm text-green-800">Järjestelmä tunnisti {state.affectedShifts?.length || 0} vaikuttavaa vuoroa ja ehdotti korvikkeita.</p>
               </div>
             </div>

@@ -123,7 +123,7 @@ npm run dev
 
 **Step 2: Mark Employee Sick**
 1. Select an employee from the dropdown
-2. Choose a date with the date picker (defaults to today)
+2. Choose the absence date with the date picker (defaults to today); future dates can be selected
 3. (Optional) Add a reason (e.g., "Influenssa", "Sairasloma", "Back pain")
 4. Click **Merkitse poissa** (Mark Sick)
 5. Confirm in the dialog
