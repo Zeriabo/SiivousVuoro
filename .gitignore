@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+apps/api/.env
+apps/web/.env.local
+apps/api/prisma/dev.db
+apps/api/prisma/dev.db-journal
+*.log
+.DS_Store
+*.md
+!README.md
+*.sh

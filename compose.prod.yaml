@@ -1,0 +1,55 @@
+name: siivousvuoro-prod
+
+services:
+  migrate:
+    image: ${DOCKER_USERNAME}/siivousvuoro-api:latest
+    environment:
+      DATABASE_URL: file:/data/prod.db
+    volumes:
+      - api-data:/data
+    restart: "no"
+
+  api:
+    image: ${DOCKER_USERNAME}/siivousvuoro-api:latest
+    environment:
+      DATABASE_URL: file:/data/prod.db
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN}
+      PORT: "3001"
+      NODE_ENV: production
+    volumes:
+      - api-data:/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3001/api/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    ports:
+      - "${API_PORT}:3001"
+    restart: unless-stopped
+    networks:
+      - siivousvuoro-network
+
+  web:
+    image: ${DOCKER_USERNAME}/siivousvuoro-web:latest
+    environment:
+      VITE_API_URL: ${VITE_API_URL}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT}:80"
+    restart: unless-stopped
+    networks:
+      - siivousvuoro-network
+
+volumes:
+  api-data:
+    driver: local
+
+networks:
+  siivousvuoro-network:
+    driver: bridge

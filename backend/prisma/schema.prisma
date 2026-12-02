@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id             Int            @id @default(autoincrement())
+  employeeNumber String         @unique
+  firstName      String
+  lastName       String
+  phone          String
+  skills         String         @default("[]")
+  active         Boolean        @default(true)
+  shifts         Shift[]
+  availabilities Availability[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model Location {
+  id               Int      @id @default(autoincrement())
+  name             String
+  address          String
+  requiredSkills   String   @default("[]")
+  contactPerson    String
+  defaultStartTime String
+  defaultEndTime   String
+  shifts           Shift[]
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Shift {
+  id         Int       @id @default(autoincrement())
+  date       DateTime
+  startTime  String
+  endTime    String
+  status     String
+  notes      String?
+  locationId Int
+  employeeId Int?
+  location   Location  @relation(fields: [locationId], references: [id])
+  employee   Employee? @relation(fields: [employeeId], references: [id])
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([date, startTime, endTime])
+  @@index([employeeId, date, startTime, endTime])
+}
+
+model Availability {
+  id         Int      @id @default(autoincrement())
+  employeeId Int
+  date       DateTime
+  available  Boolean  @default(true)
+  reason     String?
+  employee   Employee @relation(fields: [employeeId], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([employeeId, date])
+}
