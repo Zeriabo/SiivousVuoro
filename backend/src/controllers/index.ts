@@ -5,6 +5,7 @@ import { dashboardService } from "../services/dashboard.service.js";
 import { schedulingService } from "../services/scheduling.service.js";
 import { sicknessService } from "../services/sickness.service.js";
 import { employeeService, locationService } from "../services/crud.service.js";
+import { skillsService } from "../services/skills.service.js";
 import { shiftService } from "../services/shift.service.js";
 import {
   availabilityQuerySchema,
@@ -25,8 +26,12 @@ function id(request: Request) {
 }
 
 export const employeeController = {
-  async list(_request: Request, response: Response) { response.json(await employeeService.list()); },
-  async get(request: Request, response: Response) { response.json(await employeeService.get(id(request))); },
+  async list(_request: Request, response: Response) {
+    response.json(await employeeService.list());
+  },
+  async get(request: Request, response: Response) {
+    response.json(await employeeService.get(id(request)));
+  },
   async create(request: Request, response: Response) {
     response.status(201).json(await employeeService.create(employeeCreateSchema.parse(request.body)));
   },
@@ -40,8 +45,12 @@ export const employeeController = {
 };
 
 export const locationController = {
-  async list(_request: Request, response: Response) { response.json(await locationService.list()); },
-  async get(request: Request, response: Response) { response.json(await locationService.get(id(request))); },
+  async list(_request: Request, response: Response) {
+    response.json(await locationService.list());
+  },
+  async get(request: Request, response: Response) {
+    response.json(await locationService.get(id(request)));
+  },
   async create(request: Request, response: Response) {
     response.status(201).json(await locationService.create(locationCreateSchema.parse(request.body)));
   },
@@ -58,7 +67,9 @@ export const shiftController = {
   async list(request: Request, response: Response) {
     response.json(await shiftService.list(shiftListSchema.parse(request.query)));
   },
-  async get(request: Request, response: Response) { response.json(await shiftService.get(id(request))); },
+  async get(request: Request, response: Response) {
+    response.json(await shiftService.get(id(request)));
+  },
   async create(request: Request, response: Response) {
     response.status(201).json(await shiftService.create(shiftCreateSchema.parse(request.body)));
   },
@@ -93,34 +104,48 @@ export const availabilityController = {
 };
 
 export const dashboardController = {
-  async get(_request: Request, response: Response) { response.json(await dashboardService.get()); },
+  async get(_request: Request, response: Response) {
+    response.json(await dashboardService.get());
+  },
 };
 
 export const sicknessController = {
   async markSick(request: Request, response: Response) {
-    const { employeeId, date, reason } = z.object({
-      employeeId: z.number(),
-      date: z.string().date(),
-      reason: z.string().optional(),
-    }).parse(request.body);
+    const { employeeId, date, reason } = z
+      .object({
+        employeeId: z.number(),
+        date: z.string().date(),
+        reason: z.string().optional(),
+      })
+      .parse(request.body);
     response.json(await sicknessService.markSick(employeeId, date, reason));
   },
   async cancelSickness(request: Request, response: Response) {
-    const { employeeId, date } = z.object({
-      employeeId: z.number(),
-      date: z.string().date(),
-    }).parse(request.body);
+    const { employeeId, date } = z
+      .object({
+        employeeId: z.number(),
+        date: z.string().date(),
+      })
+      .parse(request.body);
     response.json(await sicknessService.cancelSickness(employeeId, date));
   },
   async getAffectedShifts(request: Request, response: Response) {
-    const { employeeId, date } = z.object({
-      employeeId: z.coerce.number(),
-      date: z.string().date(),
-    }).parse(request.query);
+    const { employeeId, date } = z
+      .object({
+        employeeId: z.coerce.number(),
+        date: z.string().date(),
+      })
+      .parse(request.query);
     response.json(await sicknessService.getAffectedShifts(employeeId, date));
   },
   async suggestReplacements(request: Request, response: Response) {
     const shiftId = z.object({ id: z.coerce.number() }).parse(request.params).id;
     response.json(await sicknessService.suggestReplacements(shiftId));
+  },
+};
+
+export const skillsController = {
+  async list(_request: Request, response: Response) {
+    response.json(await skillsService.list());
   },
 };

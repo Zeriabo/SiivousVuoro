@@ -1,7 +1,25 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, CheckCircle2, Loader, MapPin, MessageSquare, Plus, TrendingUp, X, Trash2 } from 'lucide-react'
-import { useEmployees, useLocations, useMarkSick, useCancelSickness, useShifts, useAssignShift, errorMessage } from '../hooks'
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Loader,
+  MapPin,
+  MessageSquare,
+  Plus,
+  TrendingUp,
+  X,
+  Trash2,
+} from 'lucide-react'
+import {
+  useEmployees,
+  useLocations,
+  useMarkSick,
+  useCancelSickness,
+  useShifts,
+  useAssignShift,
+  errorMessage,
+} from '../hooks'
 import { api, type SicknessResponse } from '../api'
 import { Button, ConfirmDialog, ErrorState, Field, Loading, Modal, PageTitle, useToast } from '../ui'
 import type { Shift, Employee } from '../types'
@@ -10,7 +28,8 @@ const today = () => {
   const date = new Date()
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
-const name = (e?: { firstName: string; lastName: string } | null) => e ? `${e.firstName} ${e.lastName}` : '(Ei osoitettu)'
+const name = (e?: { firstName: string; lastName: string } | null) =>
+  e ? `${e.firstName} ${e.lastName}` : '(Ei osoitettu)'
 
 interface SicknessState {
   step: 'select' | 'confirm' | 'review' | 'results' | 'cancel'
@@ -75,7 +94,15 @@ export default function SicknessWorkflow() {
 
   if (employees.isLoading || locations.isLoading || shifts.isLoading) return <Loading />
   if (employees.isError || locations.isError || shifts.isError) {
-    return <ErrorState onRetry={() => { employees.refetch(); locations.refetch(); shifts.refetch() }} />
+    return (
+      <ErrorState
+        onRetry={() => {
+          employees.refetch()
+          locations.refetch()
+          shifts.refetch()
+        }}
+      />
+    )
   }
 
   const emp = employees.data || []
@@ -220,17 +247,19 @@ export default function SicknessWorkflow() {
           <section className="card mb-6 p-6">
             <h2 className="mb-4 text-lg font-bold">Merkitse poissa olevaksi</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {emp.filter(e => e.active).map(employee => (
-                <button
-                  key={employee.id}
-                  onClick={() => handleSelectEmployee(employee.id)}
-                  className="rounded-xl border border-zinc-200 p-4 text-left transition hover:border-sage-500 hover:bg-sage-50"
-                >
-                  <p className="font-semibold">{name(employee)}</p>
-                  <p className="mt-1 text-xs text-zinc-500">{employee.skills.join(', ')}</p>
-                  <p className="mt-2 text-[10px] text-zinc-400">#{employee.employeeNumber}</p>
-                </button>
-              ))}
+              {emp
+                .filter(e => e.active)
+                .map(employee => (
+                  <button
+                    key={employee.id}
+                    onClick={() => handleSelectEmployee(employee.id)}
+                    className="rounded-xl border border-zinc-200 p-4 text-left transition hover:border-sage-500 hover:bg-sage-50"
+                  >
+                    <p className="font-semibold">{name(employee)}</p>
+                    <p className="mt-1 text-xs text-zinc-500">{employee.skills.join(', ')}</p>
+                    <p className="mt-2 text-[10px] text-zinc-400">#{employee.employeeNumber}</p>
+                  </button>
+                ))}
             </div>
           </section>
 
@@ -246,11 +275,13 @@ export default function SicknessWorkflow() {
                     className="w-full"
                   >
                     <option value="">Valitse työntekijä...</option>
-                    {emp.filter(e => e.active).map(employee => (
-                      <option key={employee.id} value={employee.id}>
-                        {name(employee)}
-                      </option>
-                    ))}
+                    {emp
+                      .filter(e => e.active)
+                      .map(employee => (
+                        <option key={employee.id} value={employee.id}>
+                          {name(employee)}
+                        </option>
+                      ))}
                   </select>
                 </Field>
                 <Field label="Päivämäärä">
@@ -357,7 +388,10 @@ export default function SicknessWorkflow() {
               <div>
                 <p className="font-bold text-green-900">{name(selectedEmp)} merkitty poissa olevaksi</p>
                 <p className="mt-1 text-sm text-green-800">Päivämäärä: {state.date}</p>
-                <p className="mt-1 text-sm text-green-800">Järjestelmä tunnisti {state.affectedShifts?.length || 0} vaikuttavaa vuoroa ja ehdotti korvikkeita.</p>
+                <p className="mt-1 text-sm text-green-800">
+                  Järjestelmä tunnisti {state.affectedShifts?.length || 0} vaikuttavaa vuoroa ja ehdotti
+                  korvikkeita.
+                </p>
               </div>
             </div>
           </section>
@@ -371,7 +405,11 @@ export default function SicknessWorkflow() {
                   .map(([date, dayShifts]) => (
                     <div key={date}>
                       <h3 className="mb-3 font-semibold text-zinc-700">
-                        {new Date(`${date}T12:00`).toLocaleDateString('fi-FI', { weekday: 'long', month: 'short', day: 'numeric' })}
+                        {new Date(`${date}T12:00`).toLocaleDateString('fi-FI', {
+                          weekday: 'long',
+                          month: 'short',
+                          day: 'numeric',
+                        })}
                       </h3>
                       <div className="space-y-3">
                         {dayShifts.map(shift => {
@@ -379,7 +417,10 @@ export default function SicknessWorkflow() {
                           const replacement = state.replacements?.find(r => r.shift.id === shift.id)
 
                           return (
-                            <div key={shift.id} className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                            <div
+                              key={shift.id}
+                              className="rounded-xl border border-amber-200 bg-amber-50 p-4"
+                            >
                               <div className="mb-3 flex items-start justify-between">
                                 <div>
                                   <p className="font-semibold text-amber-900">
@@ -395,14 +436,20 @@ export default function SicknessWorkflow() {
                               </div>
 
                               {assigned[shift.id] ? (
-                                <p className="mt-4 text-sm font-semibold text-green-700">Sijainen: {name(assigned[shift.id])}</p>
+                                <p className="mt-4 text-sm font-semibold text-green-700">
+                                  Sijainen: {name(assigned[shift.id])}
+                                </p>
                               ) : replacement ? (
                                 <ReplacementOptions
                                   replacement={replacement}
-                                  onAssigned={employee => setAssigned(current => ({ ...current, [shift.id]: employee }))}
+                                  onAssigned={employee =>
+                                    setAssigned(current => ({ ...current, [shift.id]: employee }))
+                                  }
                                 />
                               ) : (
-                                <p className="mt-4 text-sm text-red-700">Sijaisehdotuksia ei saatu tälle vuorolle.</p>
+                                <p className="mt-4 text-sm text-red-700">
+                                  Sijaisehdotuksia ei saatu tälle vuorolle.
+                                </p>
                               )}
                             </div>
                           )
@@ -416,7 +463,9 @@ export default function SicknessWorkflow() {
             <section className="card rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-8 text-center">
               <MessageSquare className="mb-3 inline-block text-zinc-400" size={28} />
               <p className="font-semibold text-zinc-700">Ei vaikuttuvia vuoroja</p>
-              <p className="mt-1 text-sm text-zinc-500">{name(selectedEmp)}lla ei ole osoitettuja vuoroja tälle päivälle.</p>
+              <p className="mt-1 text-sm text-zinc-500">
+                {name(selectedEmp)}lla ei ole osoitettuja vuoroja tälle päivälle.
+              </p>
             </section>
           )}
 
@@ -444,12 +493,20 @@ export default function SicknessWorkflow() {
         busy={cancelSickness.isPending}
       />
 
-      <DemoModal open={showDemo} onClose={() => setShowDemo(false)} scenarios={DEMO_SCENARIOS} onSelectScenario={handleDemoScenario} />
+      <DemoModal
+        open={showDemo}
+        onClose={() => setShowDemo(false)}
+        scenarios={DEMO_SCENARIOS}
+        onSelectScenario={handleDemoScenario}
+      />
     </>
   )
 }
 
-function ReplacementOptions({ replacement, onAssigned }: {
+function ReplacementOptions({
+  replacement,
+  onAssigned,
+}: {
   replacement: SicknessResponse['replacements'][number]
   onAssigned: (employee: Employee) => void
 }) {
@@ -474,36 +531,52 @@ function ReplacementOptions({ replacement, onAssigned }: {
     }
   }
 
-  return <div className="mt-4 space-y-3">
-    {suggestions.isError ? (
-      <div role="alert" className="text-sm text-red-700">
-        <p>Sijaisten hakeminen epäonnistui.</p>
-        <Button variant="secondary" onClick={() => suggestions.refetch()}>Yritä uudelleen</Button>
-      </div>
-    ) : suggestions.data.available.length ? (
-      <div className="flex flex-wrap items-end gap-3">
-        <Field label={`Valitse sijainen (${replacement.shift.startTime}–${replacement.shift.endTime})`}>
-          <select value={selected ? employeeId : ''} onChange={event => setEmployeeId(event.target.value)} disabled={suggestions.isFetching || assign.isPending}>
-            <option value="">Valitse käytettävissä oleva työntekijä...</option>
-            {suggestions.data.available.map(employee => <option key={employee.id} value={employee.id}>{name(employee)}</option>)}
-          </select>
-        </Field>
-        <Button onClick={handleAssign} disabled={!selected || suggestions.isFetching || assign.isPending}>
-          {assign.isPending ? 'Osoitetaan...' : 'Osoita sijainen'}
-        </Button>
-      </div>
-    ) : <p className="text-sm text-zinc-600">Ei käytettävissä olevia sijaisia tälle vuorolle.</p>}
+  return (
+    <div className="mt-4 space-y-3">
+      {suggestions.isError ? (
+        <div role="alert" className="text-sm text-red-700">
+          <p>Sijaisten hakeminen epäonnistui.</p>
+          <Button variant="secondary" onClick={() => suggestions.refetch()}>
+            Yritä uudelleen
+          </Button>
+        </div>
+      ) : suggestions.data.available.length ? (
+        <div className="flex flex-wrap items-end gap-3">
+          <Field label={`Valitse sijainen (${replacement.shift.startTime}–${replacement.shift.endTime})`}>
+            <select
+              value={selected ? employeeId : ''}
+              onChange={event => setEmployeeId(event.target.value)}
+              disabled={suggestions.isFetching || assign.isPending}
+            >
+              <option value="">Valitse käytettävissä oleva työntekijä...</option>
+              {suggestions.data.available.map(employee => (
+                <option key={employee.id} value={employee.id}>
+                  {name(employee)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Button onClick={handleAssign} disabled={!selected || suggestions.isFetching || assign.isPending}>
+            {assign.isPending ? 'Osoitetaan...' : 'Osoita sijainen'}
+          </Button>
+        </div>
+      ) : (
+        <p className="text-sm text-zinc-600">Ei käytettävissä olevia sijaisia tälle vuorolle.</p>
+      )}
 
-    {suggestions.data.overlapping.length > 0 && (
-      <p className="text-xs font-semibold text-amber-700">⚠ Päällekkäisiä vuoroja: {suggestions.data.overlapping.map(name).join(', ')}</p>
-    )}
-    {suggestions.data.unavailable.length > 0 && (
-      <details className="cursor-pointer text-xs text-zinc-500">
-        <summary>Ei saatavilla ({suggestions.data.unavailable.length})</summary>
-        <p className="mt-2">{suggestions.data.unavailable.map(name).join(', ')}</p>
-      </details>
-    )}
-  </div>
+      {suggestions.data.overlapping.length > 0 && (
+        <p className="text-xs font-semibold text-amber-700">
+          ⚠ Päällekkäisiä vuoroja: {suggestions.data.overlapping.map(name).join(', ')}
+        </p>
+      )}
+      {suggestions.data.unavailable.length > 0 && (
+        <details className="cursor-pointer text-xs text-zinc-500">
+          <summary>Ei saatavilla ({suggestions.data.unavailable.length})</summary>
+          <p className="mt-2">{suggestions.data.unavailable.map(name).join(', ')}</p>
+        </details>
+      )}
+    </div>
+  )
 }
 
 function DemoModal({
@@ -520,7 +593,11 @@ function DemoModal({
   if (!open) return null
 
   return (
-    <Modal title="Demo-skenaariot" subtitle="Testaa sairaudenahallintaa ennalta määritetyillä tilanteilla." onClose={onClose}>
+    <Modal
+      title="Demo-skenaariot"
+      subtitle="Testaa sairaudenahallintaa ennalta määritetyillä tilanteilla."
+      onClose={onClose}
+    >
       <div className="space-y-3">
         {scenarios.map(scenario => (
           <button

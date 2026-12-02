@@ -18,24 +18,21 @@ export class ScheduleConflictError extends ApiError {
     public conflictingShift: unknown,
     public alternativeEmployees: unknown[],
   ) {
-    super(
-      409,
-      "SCHEDULE_CONFLICT",
-      "Työntekijällä on jo toinen työvuoro kyseisenä aikana.",
-      { conflictingShift, alternativeEmployees },
-    );
+    super(409, "SCHEDULE_CONFLICT", "Työntekijällä on jo toinen työvuoro kyseisenä aikana.", {
+      conflictingShift,
+      alternativeEmployees,
+    });
   }
 }
 
-export function errorHandler(
-  error: unknown,
-  _request: Request,
-  response: Response,
-  _next: NextFunction,
-) {
+export function errorHandler(error: unknown, _request: Request, response: Response, _next: NextFunction) {
   if (error instanceof ZodError) {
     response.status(400).json({
-      error: { code: "VALIDATION_ERROR", message: "Syötteen validointi epäonnistui.", issues: error.flatten() },
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Syötteen validointi epäonnistui.",
+        issues: error.flatten(),
+      },
     });
     return;
   }
@@ -50,15 +47,23 @@ export function errorHandler(
   if (error && typeof error === "object" && "code" in error) {
     const prismaError = error as { code: string };
     if (prismaError.code === "P2025") {
-      response.status(404).json({ error: { code: "NOT_FOUND", message: "Pyydettyä tietuetta ei löytynyt." } });
+      response
+        .status(404)
+        .json({ error: { code: "NOT_FOUND", message: "Pyydettyä tietuetta ei löytynyt." } });
       return;
     }
     if (prismaError.code === "P2002") {
-      response.status(409).json({ error: { code: "DUPLICATE", message: "Samalla yksilöivällä tiedolla oleva tietue on jo olemassa." } });
+      response
+        .status(409)
+        .json({
+          error: { code: "DUPLICATE", message: "Samalla yksilöivällä tiedolla oleva tietue on jo olemassa." },
+        });
       return;
     }
     if (prismaError.code === "P2003") {
-      response.status(409).json({ error: { code: "IN_USE", message: "Tietue on käytössä, eikä sitä voi poistaa." } });
+      response
+        .status(409)
+        .json({ error: { code: "IN_USE", message: "Tietue on käytössä, eikä sitä voi poistaa." } });
       return;
     }
   }

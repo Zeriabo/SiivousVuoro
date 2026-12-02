@@ -51,7 +51,7 @@ export const sicknessService = {
     if (!employee) throw new ApiError(404, "NOT_FOUND", "Työntekijää ei löytynyt.");
 
     const dateObj = new Date(`${date}T00:00:00.000`);
-    
+
     const availability = await prisma.availability.upsert({
       where: { employeeId_date: { employeeId, date: dateObj } },
       create: {
@@ -67,9 +67,7 @@ export const sicknessService = {
     });
 
     const affectedShifts = await this.getAffectedShifts(employeeId, date);
-    const replacements = await Promise.all(
-      affectedShifts.map(shift => this.suggestReplacements(shift.id))
-    );
+    const replacements = await Promise.all(affectedShifts.map((shift) => this.suggestReplacements(shift.id)));
 
     return {
       date,
@@ -90,7 +88,11 @@ export const sicknessService = {
     });
 
     if (!availability) {
-      throw new ApiError(404, "NOT_FOUND", "Ei olemassa olevaa sairauspoissaoloa tälle työntekijälle tällä päivämäärällä.");
+      throw new ApiError(
+        404,
+        "NOT_FOUND",
+        "Ei olemassa olevaa sairauspoissaoloa tälle työntekijälle tällä päivämäärällä.",
+      );
     }
 
     if (availability.available) {

@@ -5,18 +5,39 @@
 @tailwind utilities;
 
 @layer base {
-  * { @apply border-zinc-200; }
-  body { @apply m-0 min-w-[320px] bg-[#f7f8f7] font-sans text-ink antialiased; }
-  button, a { -webkit-tap-highlight-color: transparent; }
-  button { @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2; }
-  ::selection { @apply bg-sage-100 text-sage-700; }
+  * {
+    @apply border-zinc-200;
+  }
+  body {
+    @apply m-0 min-w-[320px] bg-[#f7f8f7] font-sans text-ink antialiased;
+  }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2;
+  }
+  ::selection {
+    @apply bg-sage-100 text-sage-700;
+  }
 }
 
 @layer components {
-  .card { @apply rounded-2xl border border-zinc-200/80 bg-white shadow-card; }
-  .field-input { @apply w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-800 outline-none transition placeholder:text-zinc-300 focus:border-sage-500 focus:ring-2 focus:ring-sage-100 disabled:bg-zinc-50; }
+  .card {
+    @apply rounded-2xl border border-zinc-200/80 bg-white shadow-card;
+  }
+  .field-input {
+    @apply w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-800 outline-none transition placeholder:text-zinc-300 focus:border-sage-500 focus:ring-2 focus:ring-sage-100 disabled:bg-zinc-50;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -15,7 +15,12 @@ export const availabilityService = {
     const date = new Date(`${input.date}T00:00:00.000`);
     const availability = await prisma.availability.upsert({
       where: { employeeId_date: { employeeId: input.employeeId, date } },
-      create: { employeeId: input.employeeId, date, available: input.available, reason: input.reason ?? null },
+      create: {
+        employeeId: input.employeeId,
+        date,
+        available: input.available,
+        reason: input.reason ?? null,
+      },
       update: { available: input.available, reason: input.reason ?? null },
       include: { employee: true },
     });
@@ -31,13 +36,15 @@ export const availabilityService = {
   },
 };
 
-function serializeAvailability<T extends {
-  id: number;
-  employee: Parameters<typeof serializeEmployee>[0];
-  date: Date;
-  available: boolean;
-  reason: string | null;
-}>(row: T) {
+function serializeAvailability<
+  T extends {
+    id: number;
+    employee: Parameters<typeof serializeEmployee>[0];
+    date: Date;
+    available: boolean;
+    reason: string | null;
+  },
+>(row: T) {
   return {
     id: row.id,
     employee: serializeEmployee(row.employee),

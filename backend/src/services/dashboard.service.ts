@@ -51,7 +51,8 @@ export const dashboardService = {
       }),
     ]);
     const scheduledHours = weekShifts.reduce(
-      (total: any, shift: any) => total + (minutesSinceMidnight(shift.endTime) - minutesSinceMidnight(shift.startTime)) / 60,
+      (total: any, shift: any) =>
+        total + (minutesSinceMidnight(shift.endTime) - minutesSinceMidnight(shift.startTime)) / 60,
       0,
     );
     return {

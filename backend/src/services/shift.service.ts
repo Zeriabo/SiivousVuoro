@@ -59,15 +59,17 @@ export const shiftService = {
         requiredSkills: parseSkills(location.requiredSkills),
       });
     }
-    return serializeShift(await shiftRepository.create({
-      date: dateValue(input.date),
-      startTime: input.startTime,
-      endTime: input.endTime,
-      status: input.status ?? (employeeId ? "CONFIRMED" : "UNASSIGNED"),
-      notes: input.notes ?? null,
-      location: { connect: { id: input.locationId } },
-      ...(employeeId ? { employee: { connect: { id: employeeId } } } : {}),
-    }));
+    return serializeShift(
+      await shiftRepository.create({
+        date: dateValue(input.date),
+        startTime: input.startTime,
+        endTime: input.endTime,
+        status: input.status ?? (employeeId ? "CONFIRMED" : "UNASSIGNED"),
+        notes: input.notes ?? null,
+        location: { connect: { id: input.locationId } },
+        ...(employeeId ? { employee: { connect: { id: employeeId } } } : {}),
+      }),
+    );
   },
 
   async update(id: number, input: ShiftUpdate) {
@@ -88,19 +90,21 @@ export const shiftService = {
         excludeShiftId: id,
       });
     }
-    return serializeShift(await shiftRepository.update(id, {
-      date,
-      startTime,
-      endTime,
-      ...(input.locationId ? { location: { connect: { id: input.locationId } } } : {}),
-      ...(input.employeeId === undefined
-        ? {}
-        : input.employeeId === null
-          ? { employee: { disconnect: true }, status: input.status ?? "UNASSIGNED" }
-          : { employee: { connect: { id: input.employeeId } }, status: input.status ?? "CONFIRMED" }),
-      ...(input.status ? { status: input.status } : {}),
-      ...(input.notes !== undefined ? { notes: input.notes } : {}),
-    }));
+    return serializeShift(
+      await shiftRepository.update(id, {
+        date,
+        startTime,
+        endTime,
+        ...(input.locationId ? { location: { connect: { id: input.locationId } } } : {}),
+        ...(input.employeeId === undefined
+          ? {}
+          : input.employeeId === null
+            ? { employee: { disconnect: true }, status: input.status ?? "UNASSIGNED" }
+            : { employee: { connect: { id: input.employeeId } }, status: input.status ?? "CONFIRMED" }),
+        ...(input.status ? { status: input.status } : {}),
+        ...(input.notes !== undefined ? { notes: input.notes } : {}),
+      }),
+    );
   },
 
   async cancel(id: number) {

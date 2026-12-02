@@ -8,15 +8,17 @@ import Availability from './pages/Availability'
 import SicknessWorkflow from './pages/SicknessWorkflow'
 
 export default function App() {
-  return <Routes>
-    <Route element={<Layout />}>
-      <Route index element={<Dashboard />} />
-      <Route path="tyontekijat" element={<Employees />} />
-      <Route path="siivouskohteet" element={<Locations />} />
-      <Route path="vuorosuunnittelu" element={<Schedule />} />
-      <Route path="saatavuus" element={<Availability />} />
-      <Route path="sairauksien-hallinta" element={<SicknessWorkflow />} />
-    </Route>
-    <Route path="*" element={<Navigate to="/" replace />} />
-  </Routes>
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Dashboard />} />
+        <Route path="tyontekijat" element={<Employees />} />
+        <Route path="siivouskohteet" element={<Locations />} />
+        <Route path="vuorosuunnittelu" element={<Schedule />} />
+        <Route path="saatavuus" element={<Availability />} />
+        <Route path="sairauksien-hallinta" element={<SicknessWorkflow />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
 }

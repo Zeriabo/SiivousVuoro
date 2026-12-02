@@ -7,6 +7,7 @@ import {
   locationController,
   shiftController,
   sicknessController,
+  skillsController,
 } from "../controllers/index.js";
 
 export const router = Router();
@@ -48,6 +49,8 @@ router.post("/sickness/mark-sick", asyncRoute(sicknessController.markSick));
 router.post("/sickness/cancel-sick", asyncRoute(sicknessController.cancelSickness));
 router.get("/sickness/affected-shifts", asyncRoute(sicknessController.getAffectedShifts));
 router.get("/sickness/replacements/:id", asyncRoute(sicknessController.suggestReplacements));
+
+router.get("/skills", asyncRoute(skillsController.list));
 
 router.get("/dashboard", asyncRoute(dashboardController.get));
 router.get("/dashboard/stats", asyncRoute(dashboardController.get));

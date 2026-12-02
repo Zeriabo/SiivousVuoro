@@ -36,7 +36,9 @@ async function findConflicts(employeeId: number, window: ShiftWindow) {
     include: { location: true },
     orderBy: { startTime: "asc" },
   });
-  return shifts.filter((shift: typeof shifts[0]) => overlaps(window.startTime, window.endTime, shift.startTime, shift.endTime));
+  return shifts.filter((shift: (typeof shifts)[0]) =>
+    overlaps(window.startTime, window.endTime, shift.startTime, shift.endTime),
+  );
 }
 
 async function alternatives(window: ShiftWindow) {
@@ -55,12 +57,13 @@ async function alternatives(window: ShiftWindow) {
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
   });
   return employees
-    .filter((employee: typeof employees[0]) =>
-      window.requiredSkills.every((skill) => parseSkills(employee.skills).includes(skill))
-      && employee.availabilities.every((entry: any) => entry.available)
-      && !employee.shifts.some((shift: any) =>
-        overlaps(window.startTime, window.endTime, shift.startTime, shift.endTime),
-      ),
+    .filter(
+      (employee: (typeof employees)[0]) =>
+        window.requiredSkills.every((skill) => parseSkills(employee.skills).includes(skill)) &&
+        employee.availabilities.every((entry: any) => entry.available) &&
+        !employee.shifts.some((shift: any) =>
+          overlaps(window.startTime, window.endTime, shift.startTime, shift.endTime),
+        ),
     )
     .map(serializeEmployee);
 }
@@ -82,7 +85,11 @@ export const schedulingService = {
       where: { employeeId_date: { employeeId, date: window.date } },
     });
     if (availability && !availability.available) {
-      throw new ApiError(422, "EMPLOYEE_UNAVAILABLE", "Työntekijä on merkitty poissa olevaksi valitulle päivälle.");
+      throw new ApiError(
+        422,
+        "EMPLOYEE_UNAVAILABLE",
+        "Työntekijä on merkitty poissa olevaksi valitulle päivälle.",
+      );
     }
     const conflicts = await findConflicts(employeeId, window);
     if (conflicts[0]) {
@@ -108,10 +115,12 @@ export const schedulingService = {
       requiredSkills,
       excludeShiftId: shiftId,
     });
-    return serializeShift(await shiftRepository.update(shiftId, {
-      employee: { connect: { id: employeeId } },
-      status: "CONFIRMED",
-    }));
+    return serializeShift(
+      await shiftRepository.update(shiftId, {
+        employee: { connect: { id: employeeId } },
+        status: "CONFIRMED",
+      }),
+    );
   },
 
   async availability(input: {

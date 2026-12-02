@@ -14,7 +14,9 @@ export const employeeCreateSchema = z.object({
   skills,
   active: z.boolean().default(true),
 });
-export const employeeUpdateSchema = employeeCreateSchema.partial().refine((body) => Object.keys(body).length > 0);
+export const employeeUpdateSchema = employeeCreateSchema
+  .partial()
+  .refine((body) => Object.keys(body).length > 0);
 
 export const locationCreateSchema = z.object({
   name: z.string().trim().min(2).max(160),
@@ -24,7 +26,9 @@ export const locationCreateSchema = z.object({
   defaultStartTime: time,
   defaultEndTime: time,
 });
-export const locationUpdateSchema = locationCreateSchema.partial().refine((body) => Object.keys(body).length > 0);
+export const locationUpdateSchema = locationCreateSchema
+  .partial()
+  .refine((body) => Object.keys(body).length > 0);
 
 export const shiftCreateSchema = z.object({
   date: z.string().date(),
@@ -53,12 +57,14 @@ export const availabilityUpsertSchema = z.object({
   available: z.boolean(),
   reason: z.string().trim().max(300).optional().nullable(),
 });
-export const availabilityQuerySchema = z.object({
-  date: z.string().date(),
-  locationId: id.optional(),
-  startTime: time.optional(),
-  endTime: time.optional(),
-  shiftId: id.optional(),
-}).refine((value) => !(value.startTime && !value.endTime) && !(!value.startTime && value.endTime), {
-  message: "Sekä alku- että loppuaika vaaditaan.",
-});
+export const availabilityQuerySchema = z
+  .object({
+    date: z.string().date(),
+    locationId: id.optional(),
+    startTime: time.optional(),
+    endTime: time.optional(),
+    shiftId: id.optional(),
+  })
+  .refine((value) => !(value.startTime && !value.endTime) && !(!value.startTime && value.endTime), {
+    message: "Sekä alku- että loppuaika vaaditaan.",
+  });

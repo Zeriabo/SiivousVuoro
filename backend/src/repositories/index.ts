@@ -17,23 +17,27 @@ export const locationRepository = {
 };
 
 export const shiftRepository = {
-  findMany: (where: any = {}) => prisma.shift.findMany({
-    where,
-    include: { employee: true, location: true },
-    orderBy: [{ date: "asc" }, { startTime: "asc" }],
-  }),
-  findUnique: (id: number) => prisma.shift.findUnique({
-    where: { id },
-    include: { employee: true, location: true },
-  }),
-  create: (data: any) => prisma.shift.create({
-    data,
-    include: { employee: true, location: true },
-  }),
-  update: (id: number, data: any) => prisma.shift.update({
-    where: { id },
-    data,
-    include: { employee: true, location: true },
-  }),
+  findMany: (where: any = {}) =>
+    prisma.shift.findMany({
+      where,
+      include: { employee: true, location: true },
+      orderBy: [{ date: "asc" }, { startTime: "asc" }],
+    }),
+  findUnique: (id: number) =>
+    prisma.shift.findUnique({
+      where: { id },
+      include: { employee: true, location: true },
+    }),
+  create: (data: any) =>
+    prisma.shift.create({
+      data,
+      include: { employee: true, location: true },
+    }),
+  update: (id: number, data: any) =>
+    prisma.shift.update({
+      where: { id },
+      data,
+      include: { employee: true, location: true },
+    }),
   remove: (id: number) => prisma.shift.delete({ where: { id } }),
 };

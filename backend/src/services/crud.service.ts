@@ -1,10 +1,6 @@
 import { ApiError } from "../lib/errors.js";
 import { serializeEmployee, serializeLocation, serializeShift } from "../lib/serialize.js";
-import {
-  employeeRepository,
-  locationRepository,
-  shiftRepository,
-} from "../repositories/index.js";
+import { employeeRepository, locationRepository, shiftRepository } from "../repositories/index.js";
 import type { z } from "zod";
 import {
   employeeCreateSchema,
@@ -28,18 +24,22 @@ export const employeeService = {
     return serializeEmployee(employee);
   },
   async create(input: EmployeeCreate) {
-    return serializeEmployee(await employeeRepository.create({
-      ...input,
-      skills: JSON.stringify(input.skills),
-    }));
+    return serializeEmployee(
+      await employeeRepository.create({
+        ...input,
+        skills: JSON.stringify(input.skills),
+      }),
+    );
   },
   async update(id: number, input: EmployeeUpdate) {
     await this.get(id);
     const { skills, ...fields } = input;
-    return serializeEmployee(await employeeRepository.update(id, {
-      ...fields,
-      ...(skills !== undefined ? { skills: JSON.stringify(skills) } : {}),
-    }));
+    return serializeEmployee(
+      await employeeRepository.update(id, {
+        ...fields,
+        ...(skills !== undefined ? { skills: JSON.stringify(skills) } : {}),
+      }),
+    );
   },
   async remove(id: number) {
     await this.get(id);
@@ -57,18 +57,22 @@ export const locationService = {
     return serializeLocation(location);
   },
   async create(input: LocationCreate) {
-    return serializeLocation(await locationRepository.create({
-      ...input,
-      requiredSkills: JSON.stringify(input.requiredSkills),
-    }));
+    return serializeLocation(
+      await locationRepository.create({
+        ...input,
+        requiredSkills: JSON.stringify(input.requiredSkills),
+      }),
+    );
   },
   async update(id: number, input: LocationUpdate) {
     await this.get(id);
     const { requiredSkills, ...fields } = input;
-    return serializeLocation(await locationRepository.update(id, {
-      ...fields,
-      ...(requiredSkills !== undefined ? { requiredSkills: JSON.stringify(requiredSkills) } : {}),
-    }));
+    return serializeLocation(
+      await locationRepository.update(id, {
+        ...fields,
+        ...(requiredSkills !== undefined ? { requiredSkills: JSON.stringify(requiredSkills) } : {}),
+      }),
+    );
   },
   async remove(id: number) {
     await this.get(id);
