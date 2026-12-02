@@ -68,6 +68,7 @@ export const api = {
     list: () => request<Shift[]>('/shifts'),
     create: (value: ShiftPayload) => request<Shift>('/shifts', { method: 'POST', body: JSON.stringify(value) }),
     update: (id: number, value: ShiftPayload) => request<Shift>(`/shifts/${id}`, { method: 'PUT', body: JSON.stringify(value) }),
+    assign: (id: number, employeeId: number) => request<Shift>(`/shifts/${id}/assign`, { method: 'POST', body: JSON.stringify({ employeeId }) }),
     cancel: (id: number) => request<Shift>(`/shifts/${id}/cancel`, { method: 'PATCH' }),
     availability: (value: ShiftPayload & { excludeShiftId?: number }) => {
       const params = new URLSearchParams()

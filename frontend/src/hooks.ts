@@ -46,6 +46,14 @@ export function useCancelShift() {
     onSuccess: () => { client.invalidateQueries({ queryKey: ['shifts'] }); client.invalidateQueries({ queryKey: ['dashboard'] }) },
   })
 }
+export function useAssignShift() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ shiftId, employeeId }: { shiftId: number; employeeId: number }) => api.shifts.assign(shiftId, employeeId),
+    onSuccess: () => { client.invalidateQueries({ queryKey: ['shifts'] }); client.invalidateQueries({ queryKey: ['dashboard'] }); client.invalidateQueries({ queryKey: ['availability'] }) },
+    onSettled: () => { client.invalidateQueries({ queryKey: ['sickness', 'replacements'] }) },
+  })
+}
 export function useSetAvailability() {
   const client = useQueryClient()
   return useMutation({

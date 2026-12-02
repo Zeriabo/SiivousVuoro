@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, CheckCircle2, Loader, MapPin, MessageSquare, Plus, TrendingUp, X, Trash2 } from 'lucide-react'
-import { useEmployees, useLocations, useMarkSick, useCancelSickness, useShifts, errorMessage } from '../hooks'
+import { useEmployees, useLocations, useMarkSick, useCancelSickness, useShifts, useAssignShift, errorMessage } from '../hooks'
+import { api, type SicknessResponse } from '../api'
 import { Button, ConfirmDialog, ErrorState, Field, Loading, Modal, PageTitle, useToast } from '../ui'
 import type { Shift, Employee } from '../types'
 
@@ -16,7 +18,7 @@ interface SicknessState {
   date?: string
   reason?: string
   affectedShifts?: Shift[]
-  replacements?: Array<{ shift: Shift; available: Employee[]; overlapping: Employee[]; unavailable: Employee[] }>
+  replacements?: SicknessResponse['replacements']
   error?: { type: string; message: string }
   cancelSuccess?: boolean
 }
@@ -69,6 +71,7 @@ export default function SicknessWorkflow() {
   const [showDemo, setShowDemo] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
   const [showCancelConfirm, setShowCancelConfirm] = useState(false)
+  const [assigned, setAssigned] = useState<Record<number, Employee>>({})
 
   if (employees.isLoading || locations.isLoading || shifts.isLoading) return <Loading />
   if (employees.isError || locations.isError || shifts.isError) {
@@ -122,6 +125,7 @@ export default function SicknessWorkflow() {
         replacements: response.replacements,
         error: undefined,
       }))
+      setAssigned({})
       setShowConfirm(false)
 
       toast(`${name(employee)} merkitty poissa olevaksi.`, 'success')
@@ -175,6 +179,7 @@ export default function SicknessWorkflow() {
 
   const handleReset = () => {
     setState({ step: 'select' })
+    setAssigned({})
   }
 
   const getAffectedShiftsByDay = (): Record<string, Shift[]> => {
@@ -389,53 +394,15 @@ export default function SicknessWorkflow() {
                                 </span>
                               </div>
 
-                              {replacement && (
-                                <div className="mt-4 space-y-3">
-                                  {replacement.available.length > 0 && (
-                                    <div>
-                                      <p className="mb-2 text-xs font-semibold text-green-700">✓ Käytettävissä ({replacement.available.length})</p>
-                                      <div className="flex flex-wrap gap-2">
-                                        {replacement.available.slice(0, 3).map(emp => (
-                                          <span key={emp.id} className="rounded-full bg-green-100 px-2.5 py-1 text-xs text-green-700">
-                                            {emp.firstName}
-                                          </span>
-                                        ))}
-                                        {replacement.available.length > 3 && (
-                                          <span className="text-xs text-zinc-500">+{replacement.available.length - 3} muuta</span>
-                                        )}
-                                      </div>
-                                    </div>
-                                  )}
-
-                                  {replacement.overlapping.length > 0 && (
-                                    <div>
-                                      <p className="mb-2 text-xs font-semibold text-amber-700">⚠ Päällekkäisiä vuoroja ({replacement.overlapping.length})</p>
-                                      <div className="flex flex-wrap gap-2">
-                                        {replacement.overlapping.slice(0, 2).map(emp => (
-                                          <span key={emp.id} className="rounded-full bg-amber-100 px-2.5 py-1 text-xs text-amber-700">
-                                            {emp.firstName}
-                                          </span>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  )}
-
-                                  {replacement.unavailable.length > 0 && (
-                                    <div>
-                                      <p className="mb-2 text-xs font-semibold text-zinc-500">✗ Ei saatavilla ({replacement.unavailable.length})</p>
-                                      <details className="cursor-pointer">
-                                        <summary className="text-xs text-zinc-500">Näytä syy...</summary>
-                                        <div className="mt-2 space-y-1 rounded-lg bg-zinc-100 p-2">
-                                          {replacement.unavailable.map(emp => (
-                                            <p key={emp.id} className="text-xs text-zinc-600">
-                                              {emp.firstName}: Puuttuvat taidot tai poissa
-                                            </p>
-                                          ))}
-                                        </div>
-                                      </details>
-                                    </div>
-                                  )}
-                                </div>
+                              {assigned[shift.id] ? (
+                                <p className="mt-4 text-sm font-semibold text-green-700">Sijainen: {name(assigned[shift.id])}</p>
+                              ) : replacement ? (
+                                <ReplacementOptions
+                                  replacement={replacement}
+                                  onAssigned={employee => setAssigned(current => ({ ...current, [shift.id]: employee }))}
+                                />
+                              ) : (
+                                <p className="mt-4 text-sm text-red-700">Sijaisehdotuksia ei saatu tälle vuorolle.</p>
                               )}
                             </div>
                           )
@@ -480,6 +447,63 @@ export default function SicknessWorkflow() {
       <DemoModal open={showDemo} onClose={() => setShowDemo(false)} scenarios={DEMO_SCENARIOS} onSelectScenario={handleDemoScenario} />
     </>
   )
+}
+
+function ReplacementOptions({ replacement, onAssigned }: {
+  replacement: SicknessResponse['replacements'][number]
+  onAssigned: (employee: Employee) => void
+}) {
+  const toast = useToast()
+  const [employeeId, setEmployeeId] = useState('')
+  const assign = useAssignShift()
+  const suggestions = useQuery({
+    queryKey: ['sickness', 'replacements', replacement.shift.id],
+    queryFn: () => api.sickness.suggestReplacements(replacement.shift.id),
+    initialData: replacement,
+  })
+  const selected = suggestions.data.available.find(employee => employee.id === Number(employeeId))
+
+  const handleAssign = async () => {
+    if (!selected) return
+    try {
+      await assign.mutateAsync({ shiftId: replacement.shift.id, employeeId: selected.id })
+      onAssigned(selected)
+      toast(`${name(selected)} osoitettu vuoroon.`, 'success')
+    } catch (error) {
+      toast(errorMessage(error), 'error')
+    }
+  }
+
+  return <div className="mt-4 space-y-3">
+    {suggestions.isError ? (
+      <div role="alert" className="text-sm text-red-700">
+        <p>Sijaisten hakeminen epäonnistui.</p>
+        <Button variant="secondary" onClick={() => suggestions.refetch()}>Yritä uudelleen</Button>
+      </div>
+    ) : suggestions.data.available.length ? (
+      <div className="flex flex-wrap items-end gap-3">
+        <Field label={`Valitse sijainen (${replacement.shift.startTime}–${replacement.shift.endTime})`}>
+          <select value={selected ? employeeId : ''} onChange={event => setEmployeeId(event.target.value)} disabled={suggestions.isFetching || assign.isPending}>
+            <option value="">Valitse käytettävissä oleva työntekijä...</option>
+            {suggestions.data.available.map(employee => <option key={employee.id} value={employee.id}>{name(employee)}</option>)}
+          </select>
+        </Field>
+        <Button onClick={handleAssign} disabled={!selected || suggestions.isFetching || assign.isPending}>
+          {assign.isPending ? 'Osoitetaan...' : 'Osoita sijainen'}
+        </Button>
+      </div>
+    ) : <p className="text-sm text-zinc-600">Ei käytettävissä olevia sijaisia tälle vuorolle.</p>}
+
+    {suggestions.data.overlapping.length > 0 && (
+      <p className="text-xs font-semibold text-amber-700">⚠ Päällekkäisiä vuoroja: {suggestions.data.overlapping.map(name).join(', ')}</p>
+    )}
+    {suggestions.data.unavailable.length > 0 && (
+      <details className="cursor-pointer text-xs text-zinc-500">
+        <summary>Ei saatavilla ({suggestions.data.unavailable.length})</summary>
+        <p className="mt-2">{suggestions.data.unavailable.map(name).join(', ')}</p>
+      </details>
+    )}
+  </div>
 }
 
 function DemoModal({

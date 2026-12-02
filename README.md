@@ -135,10 +135,9 @@ npm run dev
   - **🟡 Päällekkäiset (Overlapping)**: Employees with schedule conflicts that day
   - **⚫ Ei saatavilla (Unavailable)**: Inactive employees, those lacking skills, or unavailable that day
 
-**Step 4: Assign Replacements** (from Shift Planning)
-- Go to Shift Planning (Vuorosuunnittelu)
-- Use standard shift assignment to replace the sick employee
-- The system suggests the available employees from the sickness feature
+**Step 4: Assign Replacements**
+- For each affected shift, choose an available employee from the list.
+- Click **Osoita sijainen** to assign the replacement. Availability is checked again by the server.
 
 ### Cancel Sickness
 

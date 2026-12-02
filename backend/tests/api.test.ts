@@ -227,4 +227,28 @@ describe("SiivousVuoro API", () => {
     expect(response.body.summary.unassignedShifts).toBeGreaterThan(0);
     expect(response.body.upcomingShifts.length).toBeGreaterThan(0);
   });
+
+  it("assigns an available replacement to a sick employee's future shift", async () => {
+    const employees = (await request(app).get("/api/employees").expect(200)).body;
+    const anna = employees.find((employee: { firstName: string }) => employee.firstName === "Anna");
+    const response = await request(app).post("/api/sickness/mark-sick")
+      .send({ employeeId: anna.id, date: localDate(3) }).expect(200);
+    const shift = response.body.affectedShifts[0];
+    const [unavailable, candidate] = response.body.replacements[0].available;
+    expect(shift.employeeId).toBe(anna.id);
+    expect(candidate).toBeDefined();
+
+    await request(app).put("/api/availability")
+      .send({ employeeId: unavailable.id, date: localDate(3), available: false }).expect(200);
+    await request(app).post(`/api/shifts/${shift.id}/assign`)
+      .send({ employeeId: unavailable.id }).expect(422);
+    await request(app).post(`/api/shifts/${shift.id}/assign`)
+      .send({ employeeId: candidate.id }).expect(200);
+    const saved = await request(app).get(`/api/shifts/${shift.id}`).expect(200);
+    expect(saved.body.employeeId).toBe(candidate.id);
+    expect(saved.body.status).toBe("CONFIRMED");
+    const remaining = await request(app).get("/api/sickness/affected-shifts")
+      .query({ employeeId: anna.id, date: localDate(3) }).expect(200);
+    expect(remaining.body).toEqual([]);
+  });
 });
